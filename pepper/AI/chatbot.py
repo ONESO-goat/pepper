@@ -339,9 +339,9 @@ Maximize clarity, coherence, and logical accuracy in every response.
             
             parsed = self.engine._parse_json(summary)
             print(f"\nParsed summary output: {parsed}")
-            user = input(f"\nSUMMARY IS THIS VALID?:\n\t\u2022 {parsed}?")
-            if user not in ["y", "yes"]:
-                return
+            # user = input(f"\nSUMMARY IS THIS VALID?:\n\t\u2022 {parsed}?")
+            # if user not in ["y", "yes"]:
+            #     return
             
         
             return {"summary": parsed, "raw": summary}

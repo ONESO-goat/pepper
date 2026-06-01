@@ -42,7 +42,7 @@ qicli call ALAudioDevice.startMicrophonesRecording /home/nao/input.wav
 
 THRESHOLD=1000
 MAX_SILENCE=2
-COMMON_ENERGY_FOR_SILENCE=500000000
+COMMON_ENERGY_FOR_SILENCE=550000000
 CHECK_DELAY=0.1
 
 speaking_started=0

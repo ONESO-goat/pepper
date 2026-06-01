@@ -58,19 +58,19 @@ class Setup:
         
     def activate(self, all_: bool = False)->tuple:
         if self.force or all_:
-            return True, True, True, True
+            return True, True, True
         
 
         use_ears = self.ask_yes_no("Use ears? (Y/N): ")
         use_search = self.ask_yes_no("Use Google searching? (Y/N): ")
         save_interactions = self.ask_yes_no("Save interactions? (Y/N): ")
-        follow = self.ask_yes_no("Follow the user? (Y/N): ")
 
-        return use_ears, use_search, save_interactions, follow
+
+        return use_ears, use_search, save_interactions
 
 def main(force:bool=False):
     setup = Setup(force=force)
-    use_ears_or_not, begin_searches, save_interactions, follow = setup.activate(all_=force)
+    use_ears_or_not, begin_searches, save_interactions = setup.activate(all_=force)
     
     pepper = setup.setup(ip="172.17.10.113", ai="ollama", model_id="qwen3:0.6b")
     if not pepper:
@@ -82,7 +82,7 @@ def main(force:bool=False):
     # time.sleep(2.5)
     pepper.tablet_toggle()
     pepper.tablet.set_tablet_page()
-    pepper.active(use_ears=use_ears_or_not, search=begin_searches, make_summary=save_interactions, follow=follow)
+    pepper.active(use_ears=use_ears_or_not, search=begin_searches, make_summary=save_interactions, follow=False)
     
 
 if __name__ == "__main__":

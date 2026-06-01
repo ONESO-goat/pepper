@@ -1,6 +1,7 @@
 import sys
 import time
 import qi
+import subprocess
 
 
 class FollowingBuddy:
@@ -25,7 +26,21 @@ class FollowingBuddy:
         except Exception as e:
             print(f"Could not connect to Pepper: {e}")
             sys.exit(1)
+            
+    def say(self, text):
+     
+        PEPPER_IP = "172.17.10.113"
 
+        # clean text to avoid shell injection / quote breaking
+        text = text.replace('"', '').replace("'", "").strip()
+
+        cmd = [
+            "ssh",
+            f"nao@{PEPPER_IP}",
+            f'qicli call ALTextToSpeech.say "{text}"'
+        ]
+
+        subprocess.run(cmd)
     def follow_user(self):
         # 1. Wake up Pepper and enable motor stiffness
         self.motion.wakeUp()
@@ -47,6 +62,7 @@ class FollowingBuddy:
 
         # 5. Start the native tracking loop
         self.tracker.track(target_name)
+        self.say(f"The following initiation process has been activated")
         print("Face tracking and following activated. Press Ctrl+C to stop.")
 
         try:
@@ -71,4 +87,5 @@ class FollowingBuddy:
 if __name__ == "__main__":
     # The main block becomes beautifully simple and safer
     buddy = FollowingBuddy()
+    
     buddy.follow_user()
