@@ -6,7 +6,7 @@ from datetime import timezone, datetime
 
 
 class Structure: 
-    def build()->Dict[str,Any]:
+    def build(self)->Dict[str,Any]:
 
 
         S = {

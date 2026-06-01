@@ -2,7 +2,9 @@
 import sys
 from typing import Any, TYPE_CHECKING, List
 import subprocess
+import qi
 import time
+from prompts.prompts import Prompts
 from hearing.hearing import Hearing
 from .tablet.tablet import Tablet
 from states.Currentstate import States
@@ -19,22 +21,28 @@ class Pepper:
                  classrooms:"Classrooms", 
                  memories:"Memory", 
                  chatbot:"Chatbot",
-                 only_ears:bool=False):
+                 port:str="9559"):
         
         self.ip = ip
         self.classrooms = classrooms
         self.memories = memories
-        self._only_ears_ = only_ears
+        self.session = qi.Session()
+        self.prompts = Prompts()
+        
+        self.using_ears = False
+        self.port = port
         self.chatbot = chatbot
         self.ears = Hearing()
         self.table_on:bool = False
         self.state = States.OFFLINE
         self.tablet = Tablet(bot=chatbot)
-        self.movement = FollowingBuddy(ip=ip, port="9559")
+        self.movement = FollowingBuddy(ip=ip, port=port)
         
         
 
-
+    def say(self, text):
+        self.chatbot.ask_pepper_to_speak(text)
+        
     # CHATBOT LOGIC
     def search(self, text):
         self.tablet.search(text)
@@ -149,9 +157,15 @@ class Pepper:
             return False
         return True
         
-    def _hear(self, speak:bool=True):
+    def _hear(self, 
+              speak:bool=True, 
+              search:bool=False, 
+              response_strength:int=1, 
+              make_summary:bool=True):
         try:
+            self.say("I am all ears!")
             while True:
+                # alot of comments to make things quicker
                 # print("=================================")
                 # print("HEARING FOR USER INPUT TEST PHASE")
                 # print("=================================\n")
@@ -174,11 +188,20 @@ class Pepper:
                 #     continue
                 
                 #time.sleep(1)
-                self.search(user)
-                pepper = self.chatbot.dead_simple_chat(user)
+                if search:
+                    self.search(user)
+                
+                chats = {
+                    "1": self.chatbot.dead_simple_chat,
+                    "2": self.chatbot.simple_chat,
+                   # "3": self.chatbot.chat
+                }
+                pepper = chats[str(response_strength)](user)
+                
                 if not pepper:
                     print(f"Pepper return nothing for text, please double check on this issue: {pepper if pepper else 'Pepper said nothing'}")
-                    break
+                    exit(self.exit_text())
+                
                 response = pepper["response"]
                 #parse = pepper["parsed"]
 
@@ -187,26 +210,53 @@ class Pepper:
 
                 print(f"[pepper]: \n\t\u2022{response}\n\n")
                 #print(f"[pepper (parsed)]: \n\t\u2022{parse}")
+                if make_summary:
+                    self.save_interaction(user=user, response=response)
+                continue
         except Exception as ex:
-            print(f"There was an error during hearing process: {ex}\n")
+            
+            self.say(f"There was an error during my hearing process, check the terminal for more\n")
+            print(f"\nERROR: \n\t\u2022{ex}")
             input("please hit ENTER for knowledgement on the issue")
             return
         
-    def active(self, speak:bool=True, use_ears:bool=False, search:bool=False,response_strength:int=1, make_summary:bool=True):
+    def active(self, speak:bool=True, 
+               use_ears:bool=False, 
+               search:bool=False,
+               response_strength:int=1, 
+               make_summary:bool=True,
+               follow:bool=False):
+        
         """The loop of pepper being active"""
         response_strength = 2 if response_strength > 2 else 1
        
         summary_broke:bool = False
         self.state = States.ONLINE
         strength = str(response_strength)
-        if self._only_ears_ or use_ears:
-            self._hear(speak=speak)
+        if follow:
+            self.say(f"The following initiation process has been activated")
+            self.follow()
+            time.sleep(1)
+            
+        if use_ears:
+            self.using_ears = True
+            self._hear(speak=speak, 
+                       search=search, 
+                       response_strength=response_strength, 
+                       make_summary=make_summary)
+            
             self.exit_text()
             return
         
+        
+            
+        
         try:
+            self.say(self.prompts.list_of_introductions(True))
             while True:
-                user = input("speak to pepper: ") 
+                
+                
+                user = input(f"{'speak to pepper' if not self.using_ears else 'change settings: [modes, tablet, language, search, mode2]'}: ") 
                 if user.lower() in ["q", "quit"]:
                     self.state = States.OFFLINE
                     self.exit_text()
@@ -239,52 +289,50 @@ class Pepper:
                 if user.lower() in ["mode2", "mode 2", "change mode2", "change mode 2"]:
                     self.change_second_mode_sequence()
                     continue
+                
                 if not user:
                     continue
+                
+                if self.using_ears:
+                    print("Chatting process already active (likely using ears)")
+                    continue
+                
                 print("GETTING CHAT...")
                 chats = {
                     "1": self.chatbot.dead_simple_chat,
                     "2": self.chatbot.simple_chat,
                    # "3": self.chatbot.chat
                 }
-           
+                
+                
+                
                 pepper = chats[strength](user)
                 if not pepper:
                     print("Pepper didnt send any response, please double check")
                     exit(self.exit_text())
                     
                 response = pepper["response"]
-                parse = pepper["parsed"]
+                #parse = pepper["parsed"]
 
                 if speak:
-                    
+                    print("\u2022SPEAKING...")
                     self.chatbot.ask_pepper_to_speak(response)
-                print("SEARCHING INSIDE def active()")
+                     
                 if search:
+                    print("\u2022SEARCHING INSIDE def active()...")
                     self.search(user)
 
 
                 print(f"[pepper]: \n\t\u2022{response}\n\n")
                 #print(f"[pepper (parsed)]: \n\t\u2022{parse}")
 
-                if make_summary:
-                    if not summary_broke:
-                        print("creating summary...")
-                        summary = self.chatbot.summary_of_chat({"user":user, "response": response})
-                    else:
-                        continue
-                    if not summary:
-                        summary_broke = True
-                        print("Summary process broke somewhere, continuing loop")
-                        continue
-                    print(f"summary: {summary['summary']}\n")
-                    print("adding summary to memory")
-                    self.memories.add_to_chat_history(summary['summary'])
-                    print("memory process done, saving changes")
-                    self.commit()
+                if make_summary and not summary_broke:
+                    if not self.save_interaction(user=user, response=response): summary_broke = True
+                
                 continue
 
         except Exception as ex:
+            self.say(f"There was an error during the chat process, check the terminal for more\n")
             print(f"ERROR: \n\t\u2022{ex}")
             user = input("Keep going? (Y/N)")
 
@@ -294,11 +342,32 @@ class Pepper:
             self.active()
             
 
-
+    def save_interaction(self,user, response):
+        try:
+        
+            print("creating summary...")
+            summary = self.chatbot.summary_of_chat({"user":user, "response": response})
+            
+                            
+            if not summary:
+                self.say("My summary process broke somewhere, I will be continueing without saving out chats. To revert this, please restart my program dear friend.")
+                return False
+            print(f"summary: {summary['summary']}\n")
+            print("adding summary to memory")
+            self.memories.add_to_chat_history(summary['summary'])
+            print("memory process done, saving changes")
+            self.commit()
+            return True
+        
+        except Exception as ex:
+            self.say(f"There was an error saving the interaction, check the terminal for more\n")
+            print(f"ERROR: \n\t\u2022{ex}")
+            return False
+                        
     def exit_text(self):
         print("\nchatbot software deactivated")
         time.sleep(1)
-        print("thanks for chatting!")
+        self.say("thanks for chatting!")
         sys.exit(0) 
 
     def _user_text_sequence(self, user:str):
@@ -321,3 +390,17 @@ class Pepper:
                     
         if not user:
             return False
+        
+    def wake_up(self):
+
+        try:
+            self.session.connect(f"tcp://{self.ip}:{self.port}")
+        except RuntimeError:
+            print(f"Can't connect to Pepper at {self.ip}:{self.port}")
+            sys.exit(1)
+
+        # Get the ALMotion service
+        motion = self.session.service("ALMotion")
+
+        # Wake up the robot
+        motion.wakeUp()

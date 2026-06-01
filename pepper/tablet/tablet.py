@@ -128,7 +128,7 @@ class Tablet:
         except Exception as e:
             print("Error: {}".format(e))
             
-    def set_tablet_page(self, url:str="https://www.shutterstock.com/shutterstock/videos/3748476835/thumb/1.jpg?ip=x480",pick_random:bool=False):
+    def set_tablet_page(self, url:str="https://workshopcoyote.wordpress.com/wp-content/uploads/2014/09/plankton-karen.png",pick_random:bool=False):
         # Connect to the robot
         session = qi.Session()
         if pick_random:

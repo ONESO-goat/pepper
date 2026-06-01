@@ -1,5 +1,6 @@
 
 from .engine import Engine
+import traceback
 import ollama
 import subprocess
 from typing import Optional
@@ -25,7 +26,7 @@ class Chatbot:
         #print(f"Initial mode: {self.mode}")
         self.mode2:Optional[str] = None
         if create_second_persona:
-            self.mode2: str = self.get_actions(choose_random=True)
+            self.mode2 = self.get_actions(choose_random=True)
 
 
         self.engine = Engine(backend=model, model_id=model_id, api_key=api_key)
@@ -287,7 +288,7 @@ Maximize clarity, coherence, and logical accuracy in every response.
     #     tts.say("Hello Leroy, I am running this from VS Code")
     
     def change_language(self, language:str):
-     
+        
         PEPPER_IP = "172.17.10.113"
         language = language.lower().strip()
         # clean text to avoid shell injection / quote breaking
@@ -319,24 +320,34 @@ Maximize clarity, coherence, and logical accuracy in every response.
     
         
     
-
+    def summerize_error(self, error_message:str):
+        error_prompt = self.prompts.errors(error_message)
+        err_msg = self.engine._generate(error_prompt, prompt=error_message)
+        return err_msg
 
     def summary_of_chat(self, interaction:dict):
         """interaction = {"user": user text, "response": ai respose}"""
-        print(f"\n\n\n\nthe interation: {interaction}\n")
-        prompt = self.prompts.summary()
-        user = input(f"PROVIDED PROMPT: {prompt[:20]}, CONTINUE?")
-        if user not in ["y", "yes"]:
-            return
+        try:
+            print(f"\n\n\n\nthe interation: {interaction}\n")
+            prompt = self.prompts.summary()
+            # user = input(f"PROVIDED PROMPT: {prompt[:20]}, CONTINUE?")
+            # if user not in ["y", "yes"]:
+            #     return
+            
+            summary = self.engine._generate(_identity=prompt, prompt=interaction, send_json=True)
+            print(f"\nRaw summary output: {summary}")
+            
+            parsed = self.engine._parse_json(summary)
+            print(f"\nParsed summary output: {parsed}")
+            user = input(f"\nSUMMARY IS THIS VALID?:\n\t\u2022 {parsed}?")
+            if user not in ["y", "yes"]:
+                return
+            
         
-        summary = self.engine._generate(_identity=prompt, prompt=interaction, send_json=True)
-        print(f"Raw summary output: {summary}")
-        parsed = self.engine._parse_json(summary)
-        print(f"Parsed summary output: {parsed}")
-        user = input(f"SUMMARY IS THIS VALID?:\n\t\u2022 {parsed}?")
-        if user not in ["y", "yes"]:
-            return
+            return {"summary": parsed, "raw": summary}
         
-        
-        return {"summary": parsed, "raw": summary}
+        except Exception as ex:
+            print(f"Error during summary_of_chat: {ex}")
+            traceback.print_exc()
+            return None
 

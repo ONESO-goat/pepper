@@ -381,7 +381,7 @@ class Engine:
                 response = client.chat(**kwargs)
 
                 content = response['message']['content']
-                print("Response and content are created successfully")
+                print("\nResponse and content are created successfully\n")
                 if send_json:
                 
                     return self._parse_json(content, default={})
@@ -398,24 +398,33 @@ class Engine:
         text: str,
         default: Any = None
     ) -> Any:
+        
+        if isinstance(text, dict):
+            print("Text is already a dict, returning as is.")
+            return text
 
+        print(f"\nAttempting (type is {type(text)}) to parse JSON from text: {text[:200]}...")
+        
         if not text or text.strip() == '':
             return default if default is not None else {}
-
+        
+        
+        
         text = text.strip()
 
+        print("Removing markdown fences inside Engine()._parse_json...")
         # Remove markdown fences
         if "```json" in text:
             text = text.split("```json")[1].split("```")[0].strip()
 
         elif "```" in text:
             text = text.split("```")[1].split("```")[0].strip()
-
+        print(f"Cleaned text for JSON parsing: {text[:200]}...")
         try:
+            print("JSON parsed successfully.")
             return json.loads(text)
-
         except json.JSONDecodeError as e:
             print(f"⚠ JSON parse error: {e}")
-            print(f"Raw response:\n{text}")
+            #print(f"Raw response:\n{text}")
 
             return default if default is not None else {}

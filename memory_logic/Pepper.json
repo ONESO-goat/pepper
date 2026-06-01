@@ -1,0 +1,38 @@
+{
+    "id": "a14213a8-5dee-496a-b1f8-d147b799cb42",
+    "brain": {
+        "name": "Pepper the bot",
+        "teachers": [
+            "Ms. Smith"
+        ],
+        "classes": {
+            "students": [
+                {
+                    "class_name": "Math 101",
+                    "students": [
+                        "Alice",
+                        "Bob",
+                        "Charlie"
+                    ]
+                }
+            ]
+        },
+        "student_assignments": [
+            {
+                "title": "Homework 1",
+                "percentage_of_grade": 10,
+                "assign_date": "2024-09-01",
+                "due": "2024-09-15"
+            }
+        ],
+        "memories": [],
+        "chat_history": [
+            {
+                "user": "What is 2+2?",
+                "pepper": "2+2 is 4."
+            }
+        ],
+        "date_of_activation": "2026-06-01T15:40:46.305032+00:00",
+        "core": ""
+    }
+}

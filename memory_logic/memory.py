@@ -1,7 +1,11 @@
 
 import json
+import subprocess
 import os
-from .Structure import Structure
+try:
+    from .Structure import Structure
+except:
+    from Structure import Structure
 from datetime import datetime, timezone
 
 
@@ -32,6 +36,7 @@ class Memory:
             self.commit()
             print("SAVED SUMMARY")
         except Exception as ex:
+            self.speak(f"There was an error during saving the summary, check the terminal for more\n")
             print(f"ERROR occured during adding memory process: {ex}") 
 
 
@@ -45,6 +50,7 @@ class Memory:
             self.commit()
             print("SAVED TEACHER")
         except Exception as ex:
+            self.speak(f"There was an error during saving the teacher, check the terminal for more\n")
             print(f"ERROR occured during adding teacher to memory process: {ex}") 
 
     def add_class(self, cl): # dict
@@ -57,6 +63,7 @@ class Memory:
             self.commit()
             print("SAVED CLASS")
         except Exception as ex:
+            self.speak(f"There was an error during saving the class, check the terminal for more\n")
             print(f"ERROR occured during adding class to memory process: {ex}") 
 
     def add_assigment(self, assigment:dict):
@@ -73,11 +80,12 @@ class Memory:
             self.commit()
             print("SAVED ASSIGNMENT")
         except Exception as ex:
+            self.speak(f"There was an error during saving the assignment, check the terminal for more\n")
             print(f"ERROR occured during adding memory process: {ex}") 
    
     def _build_json(self):
 
-        data = Structure.build()
+        data = Structure().build()
             
         with open(self.file_name, "w") as f:
             json.dump(data, f, indent=4)  # Added indent for readability
@@ -90,10 +98,11 @@ class Memory:
                 with open(self.file_name, "r") as f:
                     self.memories = json.load(f)
                 return
-            except json.JSONDecodeError:
-          
+            except json.JSONDecodeError as ex:
+                self.speak("WOW my brain is literally corrupted, starting freash...")
                 print("Corrupted memory file, resetting...")
-                
+                print(f"Error loading memory file: {ex}")
+
         self._build_json()
 
     def commit(self) -> None:
@@ -102,6 +111,7 @@ class Memory:
                 json.dump(self.memories, f, indent=4)
         except Exception as ex:
             # Avoid infinite loops; log the error and let the user acknowledge it once
+            self.speak(f"Failed to commit changes for my memories, please the terminal for more")
             print(f"Failed to commit changes: {ex}")
             input("Press Enter to acknowledge and continue...")
 
@@ -119,3 +129,44 @@ class Memory:
     
     def _get_brain(self):
         return self.memories["brain"]
+    
+    
+        
+        
+    def speak(self,text):
+        # mainly for errors
+        
+        PEPPER_IP = "172.17.10.113"
+
+        # clean text to avoid shell injection / quote breaking
+        text = text.replace('"', '').replace("'", "").strip()
+
+        cmd = [
+            "ssh",
+            f"nao@{PEPPER_IP}",
+            f'qicli call ALTextToSpeech.say "{text}"'
+        ]
+
+        subprocess.run(cmd)
+        
+        
+if __name__ in '__main__':
+    m = Memory()
+    print("Adding teacher...")
+    m.add_teacher("Ms. Smith")
+    
+    print("Adding class...")
+    m.add_class({"class_name": "Math 101", "students": ["Alice", "Bob", "Charlie"]})
+    
+    print("Adding assignment...")
+    m.add_assigment({
+        "title": "Homework 1",
+        "percentage_of_grade": 10,
+        "assign_date": "2024-09-01",
+        "due": "2024-09-15"
+    })
+    
+    print("Adding chat history...")
+    m.add_to_chat_history({"user": "What is 2+2?", "pepper": "2+2 is 4."})
+    m.commit()
+    print(m.memories)
