@@ -10,32 +10,37 @@ from pepper.pepper import Pepper
 
 
 class Setup:
-    def __init__(self,force:bool=False) -> None:
+    def __init__(self,force:bool|str=False) -> None:
         self.example_class = ["jhonny", "julius", "sophie", "rosa", "zoe", "jackie", "andrew"]
-        self.force:bool = force
+        self.force:bool|str = force
     
-    def setup(self, ip:str,ai:str="ollama", set_up_json:bool=False, model_id:str="qwen2.5:3b")->"Pepper|None":
+    def setup(self, ip:str,
+              ai:str="ollama", 
+              set_up_json:bool=False, 
+              model_id:str="qwen2.5:3b",
+              chat_level:int=2)->"Pepper|None":
         gem_key = get_gemini_key()
         if ai == "gemini" and not gem_key:
             print("Gemini API key not found. Please set it in the .env file.")
             sys.exit(1)
         try:
 
-            print(f"1. building bot...")
+            print(f"\n1. building bot...")
             bot = Chatbot(model=ai, model_id=model_id, api_key=gem_key, mode="genius")
 
-            print(f"2. building memory...")
+            print(f"\n2. building memory...")
             memory = Memory()
 
-            print(f"3. building classroom...")
+            print(f"\n3. building classroom...")
             classrooms = Classrooms(memories=memory)
 
-            print(f"4. building Pepper...")
+            print(f"\n4. building Pepper...")
             pepper = Pepper(
                 ip=ip,         
                 classrooms=classrooms, 
                 memories=memory, 
-                chatbot=bot
+                chatbot=bot,
+                chat_level=chat_level
                 )
 
             # print(f"5. building database...")
@@ -43,10 +48,10 @@ class Setup:
             print("Structure check")
             m = pepper.memories.memories
             
-            print(f"set up process successful: {m['id'] if m else 'memory check failed'}")
+            print(f"\nset up process successful: {m['id'] if m else 'memory check failed'}")
             return pepper
         except Exception as ex:
-            print(f"ERRORS detected: {ex}")
+            print(f"\nERRORS detected: {ex}")
             input("press ENTER knowledgement on the issue...")
             return None
             
@@ -56,11 +61,13 @@ class Setup:
     def activate_parameters(self, ears:bool, search:bool, save:bool, follow:bool=False)->tuple:
             return (ears, search, save, follow)
         
-    def activate(self, all_: bool = False)->tuple:
-        if self.force or all_:
+    def activate(self)->tuple:
+        if self.force == "all" or self.force == True:
             return True, True, True
         
-
+        if self.force == "none":
+            return False, False, False
+        
         use_ears = self.ask_yes_no("Use ears? (Y/N): ")
         use_search = self.ask_yes_no("Use Google searching? (Y/N): ")
         save_interactions = self.ask_yes_no("Save interactions? (Y/N): ")
@@ -68,11 +75,11 @@ class Setup:
 
         return use_ears, use_search, save_interactions
 
-def main(force:bool=False):
+def main(force:str="none",chat_level:int=2):
     setup = Setup(force=force)
-    use_ears_or_not, begin_searches, save_interactions = setup.activate(all_=force)
+    use_ears_or_not, begin_searches, save_interactions = setup.activate()
     
-    pepper = setup.setup(ip="172.17.10.113", ai="ollama", model_id="qwen3:0.6b")
+    pepper = setup.setup(ip="172.17.10.113", ai="ollama", model_id="qwen3:0.6b", chat_level=chat_level)
     if not pepper:
         print("Pepper failed to build, ending now...")
         sys.exit(1)
@@ -86,4 +93,4 @@ def main(force:bool=False):
     
 
 if __name__ == "__main__":
-   main(False)
+   main(force="none", chat_level=2)

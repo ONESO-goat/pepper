@@ -14,7 +14,8 @@ class Chatbot:
                  api_key:str="",
                  mode:str="pepper",
                  create_second_persona:bool=False
-                 ):
+                 )->None:
+       
         self.name = "Julius"
         model = model.lower().strip()
         self.model = model
@@ -44,20 +45,50 @@ class Chatbot:
 
         self.mode = mode
 
-    def chat(self, prompt:str):
+    def chat(self, _memories, prompt:str):
         """More advanced chating system, more slow. use 'simple_chat()' instead for quicker chats"""
         prompt = prompt.lower().strip()
         if not prompt:
             return
+        mem = f"""
+        
+        Relevant memories you have, if any are relevant to the user's question, include them in your response in a natural way. If no relevant memories, ignore this section.:
+        {_memories}
+        
+        """.strip()
         try:
-            response = self.engine._generate(_identity=self.mode, prompt=prompt)
+            response = self.engine._generate(_identity=self.mode + f"\n {mem}", prompt=prompt)
             parsed = self.engine._parse_json(response)
             return {"response": response, "parsed": parsed}
         except Exception as ex:
             print(f"Error occured during process: {ex}")
     
-    def simple_chat(self, text):
+    def simple_chat(self, _memories, text, add_optional_prompt:bool=False):
         """Way quicker than chat, use this instead"""
+        # - Keep responses short and concise
+        if add_optional_prompt:
+            optional_prompt = self.prompts.showcase()
+        else:
+            optional_prompt = ""
+        mem = f"""
+        
+        Relevant memories you have, if any are relevant to the user's question, include them in your response in a natural way. If no relevant memories, ignore this section.:
+        {_memories}
+        
+        """.strip()
+        
+        
+        
+        rules = """Rules:
+
+                - Keep responses under 2 sentences unless asked for detail
+                - Speak naturally and conversationally
+                - Avoid long explanations
+                - Pause often
+                - Prioritize responsiveness over completeness
+                - If unsure, ask a short follow-up question
+                - Never monologue"""
+                
         if self.mode2:
             instructions = f"""
         You are Julius.
@@ -100,7 +131,7 @@ class Chatbot:
 
             response = ollama.generate(
             model=self.model_id,
-            prompt=f"INSTRUCTIONS: {instructions} - USER: {text}"
+            prompt=f"{optional_prompt}\n\n\t\u2022INSTRUCTIONS: {instructions} \n\n\t\u2022 RULES {rules} \n\n\t\u2022 USER: {text} \n\n\t\u2022 MEMORIES: {mem}"
             
         )   
             return {"response":response["response"], "parsed":None}
@@ -108,16 +139,24 @@ class Chatbot:
         elif self.model == "gemini":
             response = self.engine.client.models.generate_content(
                      model=self.engine.llm,
-                     contents=f"INSTRUCTIONS: {instructions} - USER: {text}"
-                 )
+                     contents=f"{optional_prompt}\n\n\t\u2022INSTRUCTIONS: {instructions} \n\n\t\u2022 RULES {rules} \n\n\t\u2022 USER: {text}"
+                    )
             return {"response": response.text, "parsed": None}
         
         else:             
             response = {"response": "No valid model found", "parsed": None}
     
         
-    def dead_simple_chat(self, text):
+    def dead_simple_chat(self, _memories, text):
         """With dead simple chat, we will NOT be using the modes for quick answers"""
+        
+        mem = f"""
+        
+        Relevant memories you have, if any are relevant to the user's question, include them in your response in a natural way. If no relevant memories, ignore this section.:
+        {_memories}
+        
+        """.strip()
+        
         n = f"""Rules:
 
                 - Keep responses under 2 sentences unless asked for detail
@@ -145,7 +184,7 @@ class Chatbot:
         elif self.model == "gemini":
             r = self.engine.client.models.generate_content(
                      model=self.engine.llm,
-                     contents=f"{n} - User: {text}"
+                     contents=f"{n} - User: {text} \n\n\t\u2022 MEMORIES: {mem}"
                  )
             return {"response": r.text, "parsed": None}
         

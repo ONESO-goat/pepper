@@ -21,8 +21,13 @@ class Pepper:
                  classrooms:"Classrooms", 
                  memories:"Memory", 
                  chatbot:"Chatbot",
-                 port:str="9559"):
-        
+                 port:str="9559",
+                 chat_level:int=1
+                 ) -> None:
+        if chat_level not in [1, 2, 3]:
+            print(f"Invalid chat level '{chat_level}', defaulting to 1")
+            chat_level = 1
+        self.chat_level = 2 if chat_level == 2 else 1
         self.ip = ip
         self.classrooms = classrooms
         self.memories = memories
@@ -66,7 +71,7 @@ class Pepper:
         self.ears.wav_breakdown(path=path)
         
     def chat(self,prompt:str):
-        self.chatbot.simple_chat(prompt)
+        self.chatbot.simple_chat(_memories=self.memories.memories, text=prompt)
 
     def see_modes(self):
 
@@ -220,19 +225,19 @@ class Pepper:
             input("please hit ENTER for knowledgement on the issue")
             return
         
-    def active(self, speak:bool=True, 
+    def active(self, 
+               speak:bool=True, 
                use_ears:bool=False, 
                search:bool=False,
-               response_strength:int=1, 
                make_summary:bool=True,
                follow:bool=False):
         
         """The loop of pepper being active"""
-        response_strength = 2 if response_strength > 2 else 1
+
        
         summary_broke:bool = False
         self.state = States.ONLINE
-        strength = str(response_strength)
+
         if follow:
             self.say(f"The following initiation process has been activated")
             self.follow()
@@ -242,7 +247,7 @@ class Pepper:
             self.using_ears = True
             self._hear(speak=speak, 
                        search=search, 
-                       response_strength=response_strength, 
+                       response_strength=self.chat_level, 
                        make_summary=make_summary)
             
             self.exit_text()
@@ -301,12 +306,12 @@ class Pepper:
                 chats = {
                     "1": self.chatbot.dead_simple_chat,
                     "2": self.chatbot.simple_chat,
-                   # "3": self.chatbot.chat
+                    "3": self.chatbot.chat
                 }
                 
                 
-                
-                pepper = chats[strength](user)
+                print(f"\nMemories being sent to chatbot for response generation: \n\t\u2022{self.memories.memories}\n")
+                pepper = chats[str(self.chat_level)](_memories=self.memories.memories, text=user)
                 if not pepper:
                     print("Pepper didnt send any response, please double check")
                     exit(self.exit_text())
