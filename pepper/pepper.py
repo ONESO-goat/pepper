@@ -182,6 +182,8 @@ class Pepper:
                 if not user or user == "." or "%" in user:
                     print("Heard nothing, restarting loop")
                     continue
+                if self._user_text_sequence(user):
+                    continue
                 # print(f"We were returned this as text:")
                 # print("\n\t\u2022RAW:", user)
                 # print("\n\t\u2022CLEAN:", self.ears.clean(user))
@@ -201,7 +203,7 @@ class Pepper:
                     "2": self.chatbot.simple_chat,
                    # "3": self.chatbot.chat
                 }
-                pepper = chats[str(response_strength)](user)
+                pepper = chats[str(response_strength)](_memories=self.memories.memories, text=user)
                 
                 if not pepper:
                     print(f"Pepper return nothing for text, please double check on this issue: {pepper if pepper else 'Pepper said nothing'}")
@@ -249,7 +251,8 @@ class Pepper:
                        search=search, 
                        response_strength=self.chat_level, 
                        make_summary=make_summary)
-            
+            if input("keep going without ears? (Y/N) ").lower().strip() in ["y", 'yes', "keep going"]:
+                self.active(speak=speak, use_ears=False, search=search, make_summary=make_summary, follow=follow)
             self.exit_text()
             return
         
@@ -262,37 +265,8 @@ class Pepper:
                 
                 
                 user = input(f"{'speak to pepper' if not self.using_ears else 'change settings: [modes, tablet, language, search, mode2]'}: ") 
-                if user.lower() in ["q", "quit"]:
-                    self.state = States.OFFLINE
-                    self.exit_text()
-                    break
-                if user.lower() in ["see modes", "see mode"]:
-                    self.see_modes()
-                    continue
-                
-                if user.lower() in ["mode", "change mode"]:
-                    self.change_first_mode_sequence()
-                    continue
-                
-                if user.lower().strip() in ["tablet", "toggle", "toggle tablet"]:
-                    self.tablet_toggle()
-                    continue
-                
-                if user.lower().strip() in ["language", "change language"]:
-                    continue
-                
-                if user.lower() in ["search", 'google', 'google search']:
-                    while True:
-                        searching = input("search (q to quit): ")
-                        if searching.lower() in ["q", "quit",]:
-                            break
-                        self.tablet.google_search(searching)
-                        
-                        continue
-                    continue
-                        
-                if user.lower() in ["mode2", "mode 2", "change mode2", "change mode 2"]:
-                    self.change_second_mode_sequence()
+               
+                if self._user_text_sequence(user):
                     continue
                 
                 if not user:
@@ -379,22 +353,47 @@ class Pepper:
         if user.lower() in ["q", "quit"]:
             self.state = States.OFFLINE
             self.exit_text()
-            exit(0)
-            
+            return True
+                    
         if user.lower() in ["see modes", "see mode"]:
             self.see_modes()
             return True
-        
+                
         if user.lower() in ["mode", "change mode"]:
             self.change_first_mode_sequence()
             return True
-
+                
+        if user.lower().strip() in ["tablet", "toggle", "toggle tablet"]:
+            self.tablet_toggle()
+            return True
+                
+        if user.lower().strip() in ["language", "change language"]:
+            return True
+                
+        if user.lower() in ["search", 'google', 'google search']:
+            while True:
+                searching = input("search (q to quit): ")
+                if searching.lower() in ["q", "quit",]:
+                    break
+                self.tablet.google_search(searching)
+                        
+                continue
+            return True
+                        
         if user.lower() in ["mode2", "mode 2", "change mode2", "change mode 2"]:
             self.change_second_mode_sequence()
             return True
-                    
-        if not user:
-            return False
+                
+        if user.lower().strip() in ["follow", "follow me"]:
+            self.follow()
+            return True
+                
+        if user.lower().strip() in ["play song", "play music", "song"]:
+            song_name = input("Enter the name of the song you want to play: ")
+            self.tablet.play_song(song_name_or_artist=song_name)
+            return True
+                
+        return False
         
     def wake_up(self):
 

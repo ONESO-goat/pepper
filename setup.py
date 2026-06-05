@@ -50,6 +50,7 @@ class Setup:
             
             print(f"\nset up process successful: {m['id'] if m else 'memory check failed'}")
             return pepper
+        
         except Exception as ex:
             print(f"\nERRORS detected: {ex}")
             input("press ENTER knowledgement on the issue...")
@@ -67,7 +68,8 @@ class Setup:
         
         if self.force == "none":
             return False, False, False
-        
+        if self.force == "ears":
+            return True, False, False
         use_ears = self.ask_yes_no("Use ears? (Y/N): ")
         use_search = self.ask_yes_no("Use Google searching? (Y/N): ")
         save_interactions = self.ask_yes_no("Save interactions? (Y/N): ")
@@ -75,7 +77,7 @@ class Setup:
 
         return use_ears, use_search, save_interactions
 
-def main(force:str="none",chat_level:int=2):
+def main(force:str|bool="none",chat_level:int=2):
     setup = Setup(force=force)
     use_ears_or_not, begin_searches, save_interactions = setup.activate()
     
@@ -88,9 +90,9 @@ def main(force:str="none",chat_level:int=2):
     # pepper.wake_up()
     # time.sleep(2.5)
     pepper.tablet_toggle()
-    pepper.tablet.set_tablet_page()
+    pepper.tablet.display_face_on_tablet()
     pepper.active(use_ears=use_ears_or_not, search=begin_searches, make_summary=save_interactions, follow=False)
     
 
 if __name__ == "__main__":
-   main(force="none", chat_level=2)
+   main(force="", chat_level=2)

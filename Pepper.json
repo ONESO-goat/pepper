@@ -1,129 +1,15 @@
 {
-    "id": "99aa4072-f791-445d-acd4-eb662436564d",
+    "id": "89038e2e-ff7c-4bfc-a17d-cfc8eed92715",
     "brain": {
         "name": "Pepper the bot",
-        "teachers": [],
+        "teachers": ["Mr. Wong"],
         "classes": {
-            "students": [
-                {
-                    "period_1": [
-                        "jhonny",
-                        "julius",
-                        "sophie",
-                        "rosa",
-                        "zoe",
-                        "jackie",
-                        "andrew"
-                    ]
-                },
-                {
-                    "period_1": [
-                        [
-                            "jhonny",
-                            ""
-                        ],
-                        [
-                            "julius",
-                            ""
-                        ],
-                        [
-                            "sophie",
-                            ""
-                        ],
-                        [
-                            "rosa",
-                            ""
-                        ],
-                        [
-                            "zoe",
-                            ""
-                        ],
-                        [
-                            "jackie",
-                            ""
-                        ],
-                        [
-                            "andrew",
-                            ""
-                        ]
-                    ]
-                },
-                null
-            ]
+            "students": []
         },
         "student_assignments": [],
         "memories": [],
-        "chat_history": [
-            {
-                "summary": "The user initiated a chat by typing 'just say the word \"test\"' and the response was simply 'Test'. This interaction is brief and lacks context or depth.",
-                "emotion": "Neutral",
-                "rating": 1
-            },
-            {
-                "summary": "The user initiated a chat by saying 'HI!', expecting an immediate response. The responder greeted back with a friendly 'Hi!' and asked how they could help, showing openness to assisting the user.",
-                "emotion": "Friendly",
-                "rating": 5
-            },
-            {
-                "summary": "The user describes a scenario where they have identified a student cheating on an exam and proposes a dramatic response involving a grand spectacle of justice. The user suggests gathering evidence, having a grand entrance by the main character (likely the narrator), and then presenting the evidence to the school board with a call for redemption.",
-                "emotion": "Enthusiasm mixed with superiority",
-                "rating": 5
-            },
-            {
-                "summary": "The user asked about bio-chemistry and its logic. The response provided a detailed explanation of bio-chemistry, comparing it to an intricate dance of life processes. The interaction had an informative tone with a hint of challenge or encouragement for deeper study.",
-                "emotion": "Enthusiastic",
-                "rating": 5
-            },
-            {},
-            {},
-            {},
-            {
-                "summary": "The user asked about the future, and the assistant clarified what aspect was being discussed.",
-                "emotion": "positive",
-                "rating": 4.5
-            },
-            {
-                "summary": "The user confirmed the items they want, indicating they are looking for more details about what to eat. The response was a confirmation, showing a lack of clarity.",
-                "emotion": "neutral",
-                "rating": 0.5
-            },
-            {
-                "summary": "The user requested a long story, and I provided a narrative about Lila in a village with an ancient tome. The response was open to refinement, indicating a positive and constructive interaction. The summary highlights the story's elements and the user's interest in improvement.",
-                "emotion": "positive",
-                "rating": 4.5
-            },
-            {
-                "summary": "The user pointed out a missing problem, and the model responded with a request for clarification. The interaction shows frustration as the user needs more information.",
-                "emotion": "Negative",
-                "rating": 2.5
-            },
-            {
-                "summary": "The user expressed appreciation for the food school program, and the assistant confirmed the details to facilitate further conversation.",
-                "emotion": "positive",
-                "rating": 4.0
-            },
-            {
-                "summary": "The user shared their interest in video games, and the assistant asked about game development challenges. The user's response was a general statement, and the assistant provided a summary of strategy and resource management. The interaction is constructive and informative.",
-                "emotion": "positive",
-                "rating": 4
-            },
-            {
-                "summary": "The user pointed out that their request was unclear, asking for more details. The system's response confirmed that the request is unclear.",
-                "emotion": "negative",
-                "rating": 2.5
-            },
-            {
-                "summary": "The user is referring to Billie Jean and Christian Dior, but the context is unclear. The response asks for clarification to proceed. The emotion here is neutral, as the user is seeking information, and the rating is high due to the appropriate approach.",
-                "emotion": "neutral",
-                "rating": 4.5
-            },
-            {
-                "summary": "Billie Jean and Christian Dior are both iconic figures in their respective fields, with Billie Jean as a singer and Dior as a fashion icon. Their contributions to art and design highlight their enduring impact.",
-                "emotion": "positive",
-                "rating": 100
-            }
-        ],
-        "date_of_activation": "2026-05-26T17:51:01.046326+00:00",
+        "chat_history": [],
+        "date_of_activation": "2026-06-04T13:11:10.339349+00:00",
         "core": ""
     }
 }

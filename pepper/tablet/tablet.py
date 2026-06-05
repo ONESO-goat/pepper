@@ -1,6 +1,8 @@
 import qi
 import sys
 import time
+import os
+import base64
 import random
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -14,6 +16,7 @@ class Tablet:
         self.ip = ip
         self.bot = bot
         self.port = port
+        self.session = qi.Session()
 
     def search(self, text):
         print("\u2022[STEP 1] SEARCHING")
@@ -68,6 +71,36 @@ class Tablet:
         print(f"Response for school safty: {response}")
         return response.strip().upper() == "SAFE"
     
+    def play_song(self, song_name_or_artist:str):
+        print(f"Playing {song_name_or_artist} on the tablet...")
+        # Connect to the robot
+        session = qi.Session()
+        try:
+            session.connect("tcp://{}:{}".format(self.ip, str(self.port)))
+        except RuntimeError:
+            print("Cannot connect to Pepper at {}:{}".format(self.ip, self.port))
+            sys.exit(1)
+
+        try:
+            # Get the tablet service
+            
+            tablet = session.service("ALTabletService")
+
+            # Load the URL into the browser
+            tablet.loadUrl(f"https://www.youtube.com/results?search_query={song_name_or_artist}")
+
+            # Show the webview on the tablet
+            tablet.showWebview()
+
+            # Keep it displayed for 10 seconds
+            # time.sleep(10)
+
+            # # Hide the webview when done
+            # tablet.hideWebview()
+
+        except Exception as e:
+            print("Error: {}".format(e))
+            
     def simple_search(self, text):
         prompt = f"""
         You will receive a conversation or message.
@@ -158,7 +191,29 @@ class Tablet:
 
         except Exception as e:
             print("Error: {}".format(e))
+    def open_settings(self):
+        # Connect to the robot
+        session = qi.Session()
+        try:
+            session.connect("tcp://{}:{}".format(self.ip, str(self.port)))
+        except RuntimeError:
+            print("Cannot connect to Pepper at {}:{}".format(self.ip, self.port))
+            sys.exit(1)
+
+        try:
+            # Get the tablet service
             
+            tablet = session.service("ALTabletService")
+
+            # Load the URL into the browser
+            tablet.loadUrl("http://{}:{}/html/settings.html".format(self.ip, str(self.port)))
+
+            # Show the webview on the tablet
+            tablet.showWebview()
+
+        except Exception as e:
+            print("Error: {}".format(e))
+      
     def google_search(self, query):
         print("Now google searching...")
         # Connect to the robot
@@ -195,6 +250,63 @@ class Tablet:
             "https://images.fastcompany.com/image/upload/f_webp,q_auto,c_fit/fc/3031538-poster-p-1-this-humanoid-robot-is-built-to-read-your-emotions.jpg"
         ]
         return random.choice(urls)
+    
+
+
+    def load_image_html(self, png_filename: str = "led_face.png", html_filename: str = "tablet_image.html"):
+        # 1. Define the absolute path to your tablet/images folder
+        BASE_DIR = os.path.expanduser("~/Psyche/peppers_system/pepper/tablet")
+        IMAGE_PATH = os.path.join(BASE_DIR, "images", png_filename)
+        HTML_PATH = os.path.join(BASE_DIR, html_filename)
+
+        # 2. Read the PNG file using the correct full path
+        try:
+            with open(IMAGE_PATH, "rb") as image_file:
+                encoded_string = base64.b64encode(image_file.read()).decode("utf-8")
+        except FileNotFoundError:
+            print(f"Error: Could not find image at {IMAGE_PATH}")
+            return
+
+        # 3. Create the HTML structure with the embedded image
+        html_content = f"""<!DOCTYPE html>
+    <html>
+    <head>
+        <title>Embedded PNG Image</title>
+    </head>
+    <body>
+        <img src="data:image/png;base64,{encoded_string}" alt="Converted PNG">
+    </body>
+    </html>"""
+
+        # 4. Write the content to the HTML file in the tablet directory
+        with open(HTML_PATH, "w", encoding="utf-8") as html_file:
+            html_file.write(html_content)
+
+        print(f"Successfully created {HTML_PATH}")
+
+
+    def display_face_on_tablet(self): # Use Pepper's real Wi-Fi IP here
+        # Initialize the NAOqi session
+       
+        try:
+            self.session.connect("tcp://" + self.ip + ":9559")
+        except RuntimeError:
+            print(f"Could not connect to Pepper at {self.ip}")
+            sys.exit(1)
+
+        # Resolve the tablet service
+        tablet_service = self.session.service("ALTabletService")
+        
+        # Enable Wi-Fi on the tablet if it isn't already
+        tablet_service.enableWifi()
+
+        # Define the local web server URL pointing to your HTML file location
+        # Pepper serves files located in your app's html/ directory automatically
+        target_url = "http://10.2.192.149:5500/peppers_system/pepper/tablet/face.html"
+        # Display the webpage layout fullscreen on the chest screen
+        print("Loading image layout onto chest screen...")
+        tablet_service.showWebview(target_url)
+
 
     def random_search(self):
        
@@ -203,4 +315,5 @@ class Tablet:
     
 
 if __name__ == "__main__":
-    pass
+    t = Tablet(bot=None)
+    t.display_face_on_tablet()
